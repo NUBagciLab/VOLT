@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VOLT: 3D Medical Foundation Model for Volumetric Latent Tokenization</title>
+  <meta name="description" content="VOLT turns CT and MRI volumes into compact discrete tokens. Pretrained on 73,648 scans without paired reports, one frozen encoder transfers to segmentation, classification, VQA, report generation and 3D synthesis.">
+  <meta name="theme-color" content="#07090c">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VOLT: 3D Medical Foundation Model for Volumetric Latent Tokenization">
+  <meta property="og:description" content="Compact discrete tokens for 3D CT &amp; MRI, learned from 73,648 volumes without paired reports.">
+  <meta property="og:url" content="https://plan-lab.github.io/projects/volt/">
+  <meta property="og:image" content="https://plan-lab.github.io/projects/volt/assets/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VOLT: 3D Medical Foundation Model for Volumetric Latent Tokenization">
+  <meta name="twitter:description" content="Compact discrete tokens for 3D CT &amp; MRI, learned from 73,648 volumes without paired reports.">
+  <meta name="twitter:image" content="https://plan-lab.github.io/projects/volt/assets/img/og-image.png">
+
+  <link rel="icon" type="image/png" href="assets/img/volt-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/volt-icon.png">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h5v-6H6.5A2.5 2.5 0 0 1 9 9.5V6M14 18h5v-6h-2.5A2.5 2.5 0 0 1 19 9.5V6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.8" height="14" rx="1"/><rect x="13.7" y="5" width="3.8" height="14" rx="1"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></symbol>
+    <symbol id="i-seg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c4.6 0 8 3.2 8 7.6 0 4.8-3.8 9.4-8.4 9.4S4 16.4 4 11.6C4 7 7.4 3.5 12 3.5z"/><path d="M9 10.5c1.5-2 4.8-2 6 0 1.1 1.9-.3 4.6-3 4.6s-4.3-2.7-3-4.6z" stroke-dasharray="2 2.2"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M10 9.5a2.2 2.2 0 1 1 3 2c-.7.3-1 .8-1 1.5M12 16h.01"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.5 10h7M8.5 13.5h7M8.5 17h4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 11h5M14 16h3"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M4.2 6.5l15.6 9M4.2 17.5l15.6-9M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress" aria-hidden="true"></div>
+
+<header class="nav" id="top">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="VOLT, back to top"><img src="assets/img/volt-icon.png" alt="" width="26" height="30">VOLT</a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span></button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#motivation">Motivation</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#data">Data</a></li>
+      <li><a href="#cite">Cite</a></li>
+    </ul>
+    <!-- <a class="btn btn-primary btn-sm nav-cta" href="assets/paper/VOLT.pdf"><svg aria-hidden="true"><use href="#i-file"/></svg>Paper</a> -->
+  </div>
+</header>
+
+<main id="main">
+<!-- ============================== HERO ============================== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="hero-tags">
+          <span class="chip"><i></i>3D CT &amp; MRI</span>
+          <span class="chip">Foundation model</span>
+          <span class="chip">Discrete tokenizer</span>
+        </div>
+        <div class="wordmark" id="wordmark" aria-hidden="true"><span class="wm-word"><span class="wm-l">V</span><span class="wm-l">O</span><span class="wm-l">L</span><span class="wm-l">T</span></span></div>
+        <h1><span class="sr-only">VOLT: </span>3D Medical Foundation Model for <span class="acr">Vo</span>lumetric <span class="acr">L</span>atent <span class="acr">T</span>okenization</h1>
+        <p class="authors">
+          <span>Gayatri Deshmukh<sup>1,*</sup></span>,
+          <span>Onkar Susladkar<sup>1,*</sup></span>,
+          <span>Kiet A. Nguyen<sup>1</sup></span>,
+          <span>Muntasir Wahed<sup>1</sup></span>,
+          <span>Halil Ertugrul Aktas<sup>2</sup></span>,
+          <span>Gorkem Durak<sup>2</sup></span>,
+          <span>Ismini Lourentzou<sup>1,†</sup></span>,
+          <span>Ulas Bagci<sup>2,†</sup></span>
+        </p>
+        <p class="affils"><sup>1</sup>University of Illinois Urbana-Champaign&ensp;·&ensp;<sup>2</sup>Northwestern University</p>
+        <p class="notes">* Co-first authors&ensp;·&ensp;† Corresponding authors</p>
+        <div class="links">
+          <!-- <a class="btn btn-primary" href="assets/paper/VOLT.pdf"><svg aria-hidden="true"><use href="#i-file"/></svg>Paper</a> -->
+          <a class="btn" href="#" aria-disabled="true" data-todo="arxiv"><svg aria-hidden="true"><use href="#i-archive"/></svg>arXiv <span class="soon">soon</span></a>
+          <a class="btn" href="#" aria-disabled="true" data-todo="code"><svg aria-hidden="true"><use href="#i-code"/></svg>Code <span class="soon">soon</span></a>
+          <a class="btn" href="#cite"><svg aria-hidden="true"><use href="#i-quote"/></svg>BibTeX</a>
+        </div>
+        <div class="labs" aria-label="Northwestern University, Machine and Hybrid Intelligence Lab, University of Illinois Urbana-Champaign, PLAN Lab">
+          <span class="lab-group"><img src="assets/img/logo-northwestern.png" alt="Northwestern University" width="36" height="36"><span class="lab"><img src="assets/img/logo-mhilab.png" alt="" width="31" height="36"><span class="lab-text">Machine &amp; Hybrid<br>Intelligence Lab</span></span></span>
+          <span class="lab-sep" aria-hidden="true"></span>
+          <span class="lab-group"><img class="lg-ill" src="assets/img/logo-illinois.png" alt="University of Illinois Urbana-Champaign" width="21" height="30"><img class="lg-plan" src="assets/img/logo-planlab.png" alt="PLAN Lab, Perception and LANguage Lab" width="132" height="28"></span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="viewport" id="turntable">
+          <canvas id="tt-canvas" role="img" aria-label="3D rendering of a spine CT. Left of the divider: the ground truth scan. Right: VOLT's reconstruction from its discrete tokens. Drag to rotate."></canvas>
+          <span class="tag-l">Ground truth</span><span class="tag-r">VOLT</span>
+          <div class="handle" id="tt-handle" role="slider" tabindex="0" aria-label="Comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="knob"><svg aria-hidden="true"><use href="#i-swap"/></svg></span></div>
+          <div class="hud hud-bl" aria-hidden="true">Spine CT · 3D render</div>
+          <div class="hud hud-br drag-hint" aria-hidden="true"><svg><use href="#i-rotate"/></svg>Drag to rotate</div>
+          <div class="corners"></div>
+        </div>
+        <p class="viewport-cap">A spine CT in 3D: the original scan on the left of the divider, VOLT's reconstruction from its discrete tokens on the right. Drag the image to rotate it and the handle to compare.</p>
+      </div>
+    </div>
+
+    <div class="tldr reveal">
+      <span class="label">TL;DR</span>
+      <p>VOLT compresses CT and MRI volumes into <strong>compact discrete tokens</strong>. Pretrained on 73,648 scans <strong>without paired reports</strong>, a single frozen encoder transfers to segmentation, classification, visual question answering, report generation and 3D synthesis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 01 OVERVIEW ============================== -->
+<section class="section" id="overview">
+  <div class="container">
+    <header class="sec-head reveal">
+      <span class="sec-num"><b>01</b>&thinsp;/&thinsp;06</span>
+      <div class="sec-title">
+        <h2>Overview</h2>
+        <p class="sec-sub">VOLT turns 3D CT and MRI scans into compact discrete tokens. It learns from scans alone, borrows clinical meaning from a frozen teacher, and a single frozen encoder then serves many tasks.</p>
+      </div>
+    </header>
+
+    <div class="card hub reveal" id="hub">
+      <svg class="hub-wires" id="hub-wires" aria-hidden="true"></svg>
+      <div class="hub-grid">
+        <div class="hub-col inputs">
+          <h4>CT &amp; MRI in</h4>
+          <button class="node" type="button" data-region="brain"><img src="assets/img/thumbs/brain.webp" alt="" width="42" height="42"><span><b>Brain</b><small>MRI</small></span></button>
+          <button class="node" type="button" data-region="chest"><img src="assets/img/thumbs/chest.webp" alt="" width="42" height="42"><span><b>Chest</b><small>CT · MRI</small></span></button>
+          <button class="node" type="button" data-region="heart"><img src="assets/img/thumbs/heart.webp" alt="" width="42" height="42"><span><b>Heart</b><small>CT · MRI</small></span></button>
+          <button class="node" type="button" data-region="abdomen"><img src="assets/img/thumbs/abdomen.webp" alt="" width="42" height="42"><span><b>Abdomen</b><small>CT · MRI</small></span></button>
+          <button class="node" type="button" data-region="spine"><img src="assets/img/thumbs/spine.webp" alt="" width="42" height="42"><span><b>Spine</b><small>CT</small></span></button>
+          <button class="node" type="button" data-region="pelvis"><img src="assets/img/thumbs/pelvis.webp" alt="" width="42" height="42"><span><b>Pelvis</b><small>CT</small></span></button>
+          <button class="node" type="button" data-region="wholebody"><img src="assets/img/thumbs/wholebody.webp" alt="" width="42" height="42"><span><b>Whole body</b><small>CT · MRI</small></span></button>
+        </div>
+
+        <div class="hub-core">
+          <div class="core-box" id="core-box">
+            <canvas class="core-bits" id="core-bits" aria-hidden="true"></canvas>
+            <img src="assets/img/volt-icon.png" alt="" width="106" height="122">
+          </div>
+          <div class="core-label"><b>VOLT</b><small>frozen encoder · discrete tokens</small></div>
+        </div>
+
+        <div class="hub-col tasks">
+          <h4>Tasks out</h4>
+          <a class="node" href="#results-tasks" data-task="seg"><span class="ico"><svg aria-hidden="true"><use href="#i-seg"/></svg></span><span><b>Segmentation</b><small>CT &amp; whole-body MRI</small></span></a>
+          <a class="node" href="#results-tasks" data-task="class"><span class="ico"><svg aria-hidden="true"><use href="#i-tag"/></svg></span><span><b>Classification</b><small>liver MRI, linear probe</small></span></a>
+          <a class="node" href="#results-tasks" data-task="vqa"><span class="ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Visual QA</b><small>closed &amp; open-ended</small></span></a>
+          <a class="node" href="#results-tasks" data-task="report"><span class="ico"><svg aria-hidden="true"><use href="#i-report"/></svg></span><span><b>Report generation</b><small>radiology reports</small></span></a>
+          <a class="node" href="#results-tasks" data-task="syn"><span class="ico"><svg aria-hidden="true"><use href="#i-spark"/></svg></span><span><b>3D synthesis</b><small>mask-conditioned CT</small></span></a>
+        </div>
+      </div>
+      <p class="hub-readout" id="hub-readout" aria-live="polite">Hover an anatomy or a task to trace it through VOLT.</p>
+    </div>
+
+    <details class="abstract reveal">
+      <summary>Read the abstract <span class="plus" aria-hidden="true">+</span></summary>
+      <div class="abstract-body">
+        <p style="text-align: justify;">Medical foundation model (FM) development faces a critical trade-off between semantically aligned multimodal models constrained by paired data and scalable scan-only models with weaker clinical grounding, compounded by volumetric anisotropy and the scarcity of paired scan–text data. To bridge this gap, we introduce VOLT, a 3D medical FM for high-fidelity volumetric tokenization trained through a two-stage report-free pretraining strategy. Stage-1 learns robust through-plane priors through Depth Shuffle reconstruction and discretizes latents into compact codewords using the proposed Additive Binary Spherical Quantization (ABSQ) module. Stage-2 aligns these representations with clinical semantics through patch-consistency matching and distillation from a frozen vision-language teacher pretrained on scan–text pairs, without requiring paired reports for VOLT's own training scans. VOLT yields semantically structured representations that transfer effectively across segmentation, classification, visual question answering (VQA), report generation, and synthetic data generation. Compared with MedVAE, VOLT improves volumetric reconstruction PSNR by 4.19 dB. Under matched downstream protocols with frozen visual encoders, VOLT improves BTCV Dice by 6.30 points, reduces HD95 by 2.47, increases closed-ended VQA accuracy by 1.47 percentage points, and improves report-generation BLEU by 1.65 points.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============================== 02 MOTIVATION ============================== -->
+<section class="section" id="motivation">
+  <div class="container">
+    <header class="sec-head reveal">
+      <span class="sec-num"><b>02</b>&thinsp;/&thinsp;06</span>
+      <div class="sec-title">
+        <h2>Motivation</h2>
+        <p class="sec-sub">Scan–text models are clinically grounded but depend on scarce paired reports; scan-only models scale but lack clinical meaning. On top of that, existing 3D tokenizers break down in three specific ways. VOLT targets each one.</p>
+      </div>
+    </header>
+
+    <div class="why">
+      <a class="card why-card reveal" href="#stage1">
+        <span class="why-idx">Problem 1</span>
+        <h3>Slice-continuity shortcuts</h3>
+        <p>Neighbouring slices are so correlated that a model can copy local texture instead of learning how anatomy progresses through depth.</p>
+        <span class="fix"><span>VOLT's fix</span><b>Depth Shuffle</b><svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="card why-card reveal" href="#absq">
+        <span class="why-idx">Problem 2</span>
+        <h3>Codebook fragility</h3>
+        <p>Single-stage codebooks and binary quantizers collapse, assign codes noisily, or throw away residual detail.</p>
+        <span class="fix"><span>VOLT's fix</span><b>ABSQ quantizer</b><svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="card why-card reveal" href="#stage2">
+        <span class="why-idx">Problem 3</span>
+        <h3>Patch-level inconsistency</h3>
+        <p>Patch-wise training gives latents that are sharp locally but incoherent across a scan, with little clinical meaning.</p>
+        <span class="fix"><span>VOLT's fix</span><b>Patch consistency + distillation</b><svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 03 METHOD ============================== -->
+<section class="section" id="method">
+  <div class="container">
+    <header class="sec-head reveal">
+      <span class="sec-num"><b>03</b>&thinsp;/&thinsp;06</span>
+      <div class="sec-title">
+        <h2>Method</h2>
+        <p class="sec-sub">A 3D encoder, a codebook-free discrete bottleneck and a 3D decoder, trained in two stages without any reports paired to VOLT's own training scans. Try the core ideas below.</p>
+        <button class="btn btn-sm arch-btn" type="button" data-open="arch"><svg aria-hidden="true"><use href="#i-layers"/></svg>Full architecture</button>
+      </div>
+    </header>
+
+    <div class="subsec" id="stage1">
+      <div class="sub-head reveal">
+        <div>
+          <span class="sub-num">3.1</span>
+          <h3>Stage 1 · Learn 3D structure</h3>
+          <p>VOLT reconstructs volumes whose slices were shuffled along depth, while the latent is squeezed through a cascade of binary quantizers.</p>
+        </div>
+      </div>
+      <div class="demo-grid">
+        <div class="card demo reveal">
+          <div class="demo-head">
+            <span class="demo-kicker">Interactive · Depth Shuffle</span>
+            <h3>Put the anatomy back in order</h3>
+            <p>Each slab still looks like real anatomy; only its position along depth is wrong. Recovering the order requires reasoning through the volume, not copying texture. That is VOLT's pretext task.</p>
+          </div>
+          <div class="shuffle" id="shuffle">
+            <div class="shuffle-gutter" aria-hidden="true"></div>
+            <div class="shuffle-stage" role="group" aria-label="Coronal CT view split into twelve depth slabs. Select two slabs to swap them."><div class="scanline"></div></div>
+          </div>
+          <div class="controls">
+            <button class="btn btn-sm" type="button" data-act="shuffle"><svg aria-hidden="true"><use href="#i-shuffle"/></svg>Shuffle depth</button>
+            <button class="btn btn-sm btn-primary" type="button" data-act="solve"><svg aria-hidden="true"><use href="#i-sort"/></svg>Let VOLT reorder</button>
+          </div>
+          <div class="status" id="shuffle-status" aria-live="polite"></div>
+        </div>
+
+        <div class="card demo reveal" id="absq">
+          <div class="demo-head">
+            <span class="demo-kicker">Interactive · ABSQ</span>
+            <h3>Small binary steps instead of one big codebook</h3>
+            <p>A single BSQ block can only output one of a few corner codes: ±1 in every dimension. ABSQ stacks blocks. Each one quantizes what the previous ones missed, at a finer scale, so their sum walks toward the encoder's latent <b class="k-lime">z</b>. Drag <b class="k-lime">z</b> to try it.</p>
+          </div>
+          <div class="absq2">
+            <div class="absq-plot"><canvas id="absq-canvas" role="img" aria-label="Two-dimensional latent space. Coloured arrows, one per BSQ block, add up toward the target latent z; a dashed line shows the error that is left."></canvas></div>
+            <div class="absq-side">
+              <div class="absq-side-h"><span>block</span><span>code</span></div>
+              <ol class="absq-list" id="absq-list"></ol>
+            </div>
+          </div>
+          <div class="absq-stats">
+            <span class="lbl">error left</span><div class="meter"><i id="absq-meter"></i></div><b id="absq-err">32%</b>
+            <span class="lbl">codes reachable</span><b id="absq-codes">4</b>
+          </div>
+          <div class="absq-controls">
+            <button class="icon-btn" type="button" id="absq-play" aria-label="Pause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+            <span class="seg-label">blocks</span>
+            <div class="stages" id="absq-stages" role="group" aria-label="Number of BSQ blocks"></div>
+          </div>
+          <p class="note">Toy example in two dimensions with halving step sizes. VOLT applies ABSQ to its 16-dimensional latent and learns each block's projections.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsec" id="stage2">
+      <div class="sub-head reveal">
+        <div>
+          <span class="sub-num">3.2</span>
+          <h3>Stage 2 · Add clinical meaning</h3>
+          <p>The Stage-1 encoder and decoder stay frozen; only LoRA adapters and ABSQ train. Patches from the same scan are pulled together, patches from other scans pushed apart, and a frozen vision–language teacher distills clinical semantics.</p>
+        </div>
+      </div>
+      <div class="s2">
+        <div class="card demo s2-anim reveal">
+          <span class="demo-kicker">Patch consistency + semantic distillation</span>
+          <svg id="s2-svg" viewBox="0 0 640 430" role="img" aria-label="Animated diagram: anchor and positive patches from scan X and a negative patch from scan Y pass through the LoRA-adapted VOLT encoder; in embedding space the anchor and positive move together and the negative moves away, while a frozen M3D-CLIP teacher distills semantics into the encoder."></svg>
+          <div class="legend">
+            <span><i style="background:var(--volt)"></i>anchor (scan X)</span>
+            <span><i style="background:var(--cyan)"></i>positive (scan X)</span>
+            <span><i style="background:var(--rose)"></i>negative (scan Y)</span>
+          </div>
+        </div>
+        <div class="card demo reveal">
+          <span class="demo-kicker">What changes · latent space</span>
+          <div class="seg" role="group" aria-label="Embedding to show" id="tsne-seg">
+            <button type="button" aria-pressed="false" data-t="meditok">MedITok</button>
+            <button type="button" aria-pressed="false" data-t="medvae">MedVAE</button>
+            <button type="button" aria-pressed="false" data-t="stage1">VOLT · S1</button>
+            <button type="button" aria-pressed="true" data-t="stage2">VOLT · S2</button>
+          </div>
+          <div class="tsne" id="tsne">
+            <img data-t="meditok" src="assets/img/tsne/meditok.webp" alt="t-SNE of MedITok embeddings: anatomical regions overlap in one diffuse cloud." loading="lazy">
+            <img data-t="medvae" src="assets/img/tsne/medvae.webp" alt="t-SNE of MedVAE embeddings: a compact but heavily overlapping blob." loading="lazy">
+            <img data-t="stage1" src="assets/img/tsne/stage1.webp" alt="t-SNE of VOLT after Stage 1: regions form clusters that still touch." loading="lazy">
+            <img data-t="stage2" class="on" src="assets/img/tsne/stage2.webp" alt="t-SNE of VOLT after Stage 2: compact, well-separated clusters per anatomical region." loading="lazy">
+          </div>
+          <p class="note">t-SNE of 16-d volume embeddings from the validation set; each colour is an anatomical region. After Stage 2, regions separate into compact clusters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 04 RESULTS ============================== -->
+<section class="section" id="results">
+  <div class="container">
+    <header class="sec-head reveal">
+      <span class="sec-num"><b>04</b>&thinsp;/&thinsp;06</span>
+      <div class="sec-title">
+        <h2>Results</h2>
+        <p class="sec-sub">Qualitative highlights from the paper. Quantitative comparisons and ablations are in the paper itself.</p>
+      </div>
+    </header>
+
+    <div class="subsec" id="recon">
+      <div class="sub-head reveal">
+        <div>
+          <span class="sub-num">4.1</span>
+          <h3>Reconstruction</h3>
+          <p>High-fidelity reconstruction across anatomies and modalities. Drag the divider to compare the ground truth with VOLT or with prior tokenizers, and scrub through the slices.</p>
+        </div>
+      </div>
+    <div class="recon">
+      <div class="card viewer reveal" id="slice-viewer">
+        <div class="viewer-top">
+          <div class="seg" role="tablist" aria-label="Scan">
+            <button type="button" role="tab" aria-selected="true" data-scan="abdomen">Abdomen CT</button>
+            <button type="button" role="tab" aria-selected="false" data-scan="brain">Brain MRI</button>
+            <button type="button" role="tab" aria-selected="false" data-scan="spine">Spine CT</button>
+          </div>
+          <div class="seg seg-volt" role="group" aria-label="Compare ground truth with">
+            <button type="button" aria-pressed="true" data-method="volt">VOLT</button>
+            <button type="button" aria-pressed="false" data-method="medvae">MedVAE</button>
+            <button type="button" aria-pressed="false" data-method="meditok">MedITok</button>
+          </div>
+        </div>
+        <div class="screen compare-screen" id="slice-screen">
+          <video id="slice-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" hidden></video>
+          <canvas id="slice-canvas" width="614" height="570" aria-label="Axial slice: ground truth on the left, selected method on the right" role="img"></canvas>
+          <span class="tag-l">Ground truth</span><span class="tag-r" id="slice-tag-r">VOLT</span>
+          <div class="handle" id="slice-handle" role="slider" tabindex="0" aria-label="Comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="knob"><svg aria-hidden="true"><use href="#i-swap"/></svg></span></div>
+          <div class="loading">Loading scan…</div>
+          <div class="corners dim"></div>
+        </div>
+        <div class="transport">
+          <button class="icon-btn" type="button" id="slice-play" aria-label="Pause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+          <input type="range" id="slice-range" min="0" max="45" value="0" step="1" aria-label="Slice">
+          <span class="slice-count" id="slice-count">slice 1/46</span>
+        </div>
+      </div>
+
+      <div class="side-notes">
+        <div class="card reveal">
+          <h3>What to look for</h3>
+          <p>VOLT keeps fine vessels, organ interfaces and cortical folds that blur away in other tokenizers, while staying consistent from slice to slice.</p>
+        </div>
+        <div class="card reveal">
+          <h3>Reviewed by radiologists</h3>
+          <p>Two radiologists independently reviewed VOLT reconstructions of abdominal, chest and brain scans and found most clinically acceptable, noting coherent 3D anatomy and strong through-plane consistency.</p>
+        </div>
+        <div class="card reveal">
+          <dl class="kv">
+            <dt>Input</dt><dd>native-resolution CT or MRI volume</dd>
+            <dt>Latent</dt><dd>16-d, ×16 compression in every axis</dd>
+            <dt>Tokens</dt><dd>codebook-free binary codes from ABSQ</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="subsec" id="results-tasks">
+      <div class="sub-head reveal">
+        <div>
+          <span class="sub-num">4.2</span>
+          <h3>Downstream tasks</h3>
+          <p>VOLT's encoder stays frozen. Lightweight heads, a medical language model or a generative prior sit on top of the same tokens.</p>
+        </div>
+      </div>
+    <div class="tabs reveal" role="tablist" aria-label="Downstream task">
+      <button class="tab" role="tab" type="button" id="tab-seg" aria-controls="panel-seg" aria-selected="true"><svg aria-hidden="true"><use href="#i-seg"/></svg>Segmentation</button>
+      <button class="tab" role="tab" type="button" id="tab-syn" aria-controls="panel-syn" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="#i-spark"/></svg>3D synthesis</button>
+      <button class="tab" role="tab" type="button" id="tab-vqa" aria-controls="panel-vqa" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="#i-chat"/></svg>Visual QA</button>
+      <button class="tab" role="tab" type="button" id="tab-report" aria-controls="panel-report" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="#i-report"/></svg>Report generation</button>
+      <!-- <button class="tab" role="tab" type="button" id="tab-cam" aria-controls="panel-cam" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="#i-target"/></svg>Text → region</button> -->
+    </div>
+
+    <!-- segmentation -->
+    <div class="tabpanel card reveal" role="tabpanel" id="panel-seg" aria-labelledby="tab-seg">
+      <div class="task">
+        <div class="task-copy">
+          <span class="demo-kicker">BTCV · abdominal CT</span>
+          <h3>Complete organs, clean boundaries</h3>
+          <p>With the encoder frozen and only a segmentation decoder trained, VOLT's features give more complete organs and anatomically plausible contours, with fewer spurious islands around tightly packed structures.</p>
+          <p class="small muted">It also transfers to whole-body MRI from UK Biobank (UKBOB), a source VOLT never saw during pretraining.</p>
+          <div class="organ-legend" aria-label="Organ colours">
+            <span><i style="background:#3ea93e"></i>aorta</span><span><i style="background:#0a1aa8"></i>gallbladder</span><span><i style="background:#f4ef1d"></i>left kidney</span><span><i style="background:#cc77c4"></i>right kidney</span><span><i style="background:#8ff3f6"></i>liver</span><span><i style="background:#ee2222"></i>pancreas</span><span><i style="background:#78e05f"></i>spleen</span><span><i style="background:#1d33f0"></i>stomach</span>
+          </div>
+        </div>
+        <div class="task-media">
+          <div class="case-pick">
+            <div class="seg" role="group" aria-label="Case"><button type="button" aria-pressed="true" data-case="a">Case 1</button><button type="button" aria-pressed="false" data-case="b">Case 2</button></div>
+            <div class="seg seg-volt" role="group" aria-label="Compare ground truth with"><button type="button" aria-pressed="true" data-m="volt">VOLT</button><button type="button" aria-pressed="false" data-m="medvae">MedVAE</button><button type="button" aria-pressed="false" data-m="meditok">MedITok</button><button type="button" aria-pressed="false" data-m="uniter">UNITER</button></div>
+          </div>
+          <div class="compare" id="seg-compare" data-left="Ground truth">
+            <img class="before" src="assets/img/seg/a-gt.webp" alt="Ground-truth organ labels on an abdominal CT slice" width="308" height="308" loading="lazy">
+            <img class="after" src="assets/img/seg/a-volt.webp" alt="VOLT segmentation of the same slice" width="308" height="308" loading="lazy">
+            <span class="tag-l">Ground truth</span><span class="tag-r">VOLT</span>
+            <div class="handle" role="slider" tabindex="0" aria-label="Comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="knob"><svg aria-hidden="true"><use href="#i-swap"/></svg></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- synthesis -->
+    <div class="tabpanel card" role="tabpanel" id="panel-syn" aria-labelledby="tab-syn" hidden>
+      <div class="task">
+        <div class="task-copy">
+          <span class="demo-kicker">Mask-conditioned 3D CT</span>
+          <h3>Draw the organs, get the anatomy</h3>
+          <p>Swap VOLT in as the tokenizer of a diffusion, autoregressive or flow-matching generator. The generated anatomy follows the mask closely while everything outside it stays stable: tighter shapes, cleaner organ interfaces, no global style drift.</p>
+          <p class="small muted">Tested with TRACE, BTB3D, MAGViT-V2 and ViCTr priors on BTCV. Drag the divider from the input mask to the generated slice.</p>
+        </div>
+        <div class="task-media">
+          <div class="case-pick">
+            <div class="seg" role="group" aria-label="Slice"><button type="button" aria-pressed="true" data-case="a1">A·1</button><button type="button" aria-pressed="false" data-case="a2">A·2</button><button type="button" aria-pressed="false" data-case="a3">A·3</button><button type="button" aria-pressed="false" data-case="b1">B·1</button><button type="button" aria-pressed="false" data-case="b2">B·2</button><button type="button" aria-pressed="false" data-case="b3">B·3</button></div>
+            <div class="seg seg-volt" role="group" aria-label="Generator tokenizer"><button type="button" aria-pressed="true" data-m="volt">VOLT</button><button type="button" aria-pressed="false" data-m="medvae">MedVAE</button><button type="button" aria-pressed="false" data-m="meditok">MedITok</button></div>
+          </div>
+          <div class="compare" id="syn-compare" data-left="Input mask">
+            <img class="before" src="assets/img/syn/a1-mask.webp" alt="Conditional input mask" width="461" height="461" loading="lazy">
+            <img class="after" src="assets/img/syn/a1-volt.webp" alt="CT slice generated with VOLT tokens" width="461" height="461" loading="lazy">
+            <span class="tag-l">Input mask</span><span class="tag-r">VOLT</span>
+            <div class="handle" role="slider" tabindex="0" aria-label="Comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="knob"><svg aria-hidden="true"><use href="#i-swap"/></svg></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VQA -->
+    <div class="tabpanel card" role="tabpanel" id="panel-vqa" aria-labelledby="tab-vqa" hidden>
+      <div class="task task-stack">
+        <div class="task-copy task-copy-wide">
+          <div>
+            <span class="demo-kicker">M3D-VQA · frozen VOLT + MedGemma-1.5</span>
+            <h3>Ask the volume a question</h3>
+          </div>
+          <p>A medical language model reads VOLT's frozen 3D tokens and answers questions about pathology, contrast phase, organs and location. Pick your answer first, then see what VOLT said. <span class="muted small">Hover or drag over a scan to flip through its slices.</span></p>
+        </div>
+        <div class="qa-grid" id="qa-list">
+          <div class="card qa" data-answer="1">
+            <div class="qa-top">
+              <div class="stack" data-stack="vqa/rca" data-n="6" aria-label="Cardiac CT angiography slices"></div>
+              <p class="qa-q">Is there any stenosis in the proximal, middle, or distal segments of the RCA?</p>
+            </div>
+            <div class="opts"><button class="opt" type="button">A. Yes</button><button class="opt" type="button">B. No</button></div>
+            <p class="qa-feedback" aria-live="polite"></p>
+          </div>
+          <div class="card qa" data-answer="3">
+            <div class="qa-top">
+              <div class="stack" data-stack="vqa/phase-a" data-n="6" aria-label="Abdominal CT slices"></div>
+              <p class="qa-q">What is the CT phase in which the abnormality is visible?</p>
+            </div>
+            <div class="opts"><button class="opt" type="button">A. Non-contrast</button><button class="opt" type="button">B. Delayed phase</button><button class="opt" type="button">C. Arterial phase</button><button class="opt" type="button">D. Portal venous phase</button></div>
+            <p class="qa-feedback" aria-live="polite"></p>
+          </div>
+          <div class="card qa" data-answer="2">
+            <div class="qa-top">
+              <div class="stack" data-stack="vqa/phase-b" data-n="5" aria-label="Coronal abdominal CT slices"></div>
+              <p class="qa-q">What is the CT phase of the image?</p>
+            </div>
+            <div class="opts"><button class="opt" type="button">A. Non-contrast</button><button class="opt" type="button">B. Delayed phase</button><button class="opt" type="button">C. Portal venous phase</button><button class="opt" type="button">D. Arterial phase</button></div>
+            <p class="qa-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="oe-grid">
+          <div class="card oe">
+            <div class="qa-top">
+              <div class="stack" data-stack="oe/lung" data-n="5" aria-label="Chest CT slices, lung window"></div>
+              <div class="bubble q">What is the physiological mechanism for the hyperinflation of the left upper lobe, given that the segmental bronchus is atretic (obliterated)?</div>
+            </div>
+            <div class="bubble a clamp"><span class="who">VOLT · open-ended answer</span>The hyperinflation of the left upper lobe occurs through a process called collateral ventilation, where air bypasses the obliterated (atretic) bronchus by entering from adjacent healthy lung segments. This air travels through specialized pathways such as the Pores of Kohn (inter-alveolar), Canals of Lambert (bronchiole-alveolar), and Channels of Martin (inter-bronchiolar). During inspiration, these pathways allow air to fill the distal lung; however, during expiration, these tiny channels offer higher resistance or partially collapse, creating a check-valve effect. This results in air trapping and distal hyperexpansion, which appears as a hyperlucent area on CT because the trapped air displaces the normal lung vasculature.</div>
+            <div class="bubble gt" hidden><span class="who">Ground truth</span>The physiological mechanism responsible for this is collateral ventilation. Since air cannot enter or exit through the atretic (obliterated) bronchus, it must find "backdoor" pathways from adjacent, healthy lung segments. During expiration, the lung parenchyma collapses slightly, increasing resistance in these tiny collateral channels and preventing air from escaping as easily as it entered. Reduced Recoil: The lack of normal ventilation leads to a loss of elastic recoil in the affected segment over time. This results in air trapping, which manifests on a CT scan as a hyperlucent (darker) and hyperinflated lobe.</div>
+            <div class="oe-actions"><button class="linklike" type="button" data-more>Read full answer</button><button class="linklike" type="button" data-gt>Show ground truth</button></div>
+          </div>
+          <div class="card oe">
+            <div class="qa-top">
+              <div class="stack" data-stack="oe/mass" data-n="4" aria-label="Abdominal CT slices"></div>
+              <div class="bubble q">What is the most likely underlying cause of the "soft tissue masses", and how does this explain his presenting symptoms?</div>
+            </div>
+            <div class="bubble a clamp"><span class="who">VOLT · open-ended answer</span>The masses are likely metastatic lymphadenopathy from a primary testicular germ-cell tumor. The acute flank pain is caused by the large retroperitoneal mass compressing and displacing the left ureter, leading to obstructive hydronephrosis (backup of urine into the kidney). Given the patient's age and significant family history, a physical exam to check for a palpable testicular mass is the critical next step.</div>
+            <div class="bubble gt" hidden><span class="who">Ground truth</span>These masses represent enlarged lymph nodes, which are the primary site of spread for testicular germ-cell tumors due to the lymphatic drainage of the scrotum. The "soft tissue masses" are physically compressing and laterally displacing the left ureter, causing mild hydroureter and hydronephrosis. This obstruction of urine flow is the direct cause of his acute pain. Given the patient's age and significant family history, a physical exam to check for a palpable testicular mass is the critical next step to confirm the primary source of the nodal metastases.</div>
+            <div class="oe-actions"><button class="linklike" type="button" data-more>Read full answer</button><button class="linklike" type="button" data-gt>Show ground truth</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- report generation -->
+    <div class="tabpanel card" role="tabpanel" id="panel-report" aria-labelledby="tab-report" hidden>
+      <div class="task task-stack">
+        <div class="task-copy task-copy-wide">
+          <div>
+            <span class="demo-kicker">M3D-Cap · frozen VOLT + MedGemma-1.5</span>
+            <h3>From volume to radiology report</h3>
+          </div>
+          <p>VOLT's tokens carry enough clinical context for structured, long-form reports: presentation, discussion and findings, with correct laterality, concrete sizes and relevant negatives.</p>
+        </div>
+        <div class="reports" id="reports">
+          <div class="card report" data-report="cyst">
+            <div class="report-top">
+              <div class="stack" data-stack="report/cyst" data-n="6" aria-label="Chest CT slices"></div>
+              <div class="report-meta"><span class="mono">input</span><b>Chest CT volume</b></div>
+              <button class="btn btn-sm btn-primary" type="button" data-gen>Generate report</button>
+            </div>
+            <div class="report-body" aria-live="polite"><p class="placeholder">Press “Generate report” to stream VOLT's report for this scan.</p></div>
+          </div>
+          <div class="card report" data-report="rvt">
+            <div class="report-top">
+              <div class="stack" data-stack="report/rvt" data-n="6" aria-label="Sagittal abdominal CT slices"></div>
+              <div class="report-meta"><span class="mono">input</span><b>Abdominal CT volume</b></div>
+              <button class="btn btn-sm btn-primary" type="button" data-gen>Generate report</button>
+            </div>
+            <div class="report-body" aria-live="polite"><p class="placeholder">Press “Generate report” to stream VOLT's report for this scan.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 05 DATA ============================== -->
+<section class="section" id="data">
+  <div class="container">
+    <header class="sec-head reveal">
+      <span class="sec-num"><b>05</b>&thinsp;/&thinsp;06</span>
+      <div class="sec-title">
+        <h2>Pretraining data</h2>
+        <p class="sec-sub">A curated corpus of public scans covering seven body regions, many scanners and protocols, and both thin- and thick-slice acquisitions. Hover a region to see where its scans come from.</p>
+      </div>
+    </header>
+
+    <div class="card bodymap reveal" id="bodymap">
+      <div class="bm-stats" style="display:flex; justify-content:center; gap:20px;">
+        <div class="bm-stat bm-hero"><b id="count-total" data-to="73648">73,648</b><span>3D CT &amp; MRI volumes</span></div>
+        <div class="bm-stat"><b>25</b><span>public datasets</span></div>
+        <div class="bm-stat"><b>7</b><span>anatomical regions</span></div>
+        <!-- <div class="bm-stat"><b>80 / 20</b><span>patient-level train / val split</span></div> -->
+      </div>
+      <div class="bm-grid">
+        <svg class="bm-wires" id="bm-wires" aria-hidden="true"></svg>
+        <div class="bm-col bm-left" id="bm-left"></div>
+        <div class="bm-figure">
+          <img src="assets/img/body-map.webp" alt="Illustrated human body with the seven pretraining regions marked" width="480" height="1129" loading="lazy">
+          <div class="bm-dots" id="bm-dots"></div>
+        </div>
+        <div class="bm-col bm-right" id="bm-right"></div>
+      </div>
+      <p class="bm-detail" id="bm-detail" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 06 CITATION ============================== -->
+<section class="section cite" id="cite">
+  <div class="container">
+    <header class="sec-head reveal">
+      <span class="sec-num"><b>06</b>&thinsp;/&thinsp;06</span>
+      <div class="sec-title">
+        <h2>Citation</h2>
+        <p class="sec-sub">If you find VOLT useful, please cite:</p>
+      </div>
+    </header>
+
+    <div class="reveal" style="position:relative">
+      <button class="btn btn-sm copy-btn" type="button" id="copy-bib"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+<pre class="bib" id="bibtex"><span class="k">@misc</span>{deshmukh2026volt,
+  title        = {VOLT: 3D Medical Foundation Model for Volumetric Latent Tokenization},
+  author       = {Deshmukh, Gayatri and Susladkar, Onkar and Nguyen, Kiet A. and Wahed, Muntasir and
+                  Aktas, Halil Ertugrul and Durak, Gorkem and Lourentzou, Ismini and Bagci, Ulas},
+  year         = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="labs" aria-label="Northwestern University, Machine and Hybrid Intelligence Lab, University of Illinois Urbana-Champaign, PLAN Lab">
+      <span class="lab-group"><img src="assets/img/logo-northwestern.png" alt="Northwestern University" width="36" height="36"><span class="lab"><img src="assets/img/logo-mhilab.png" alt="" width="31" height="36"><span class="lab-text">Machine &amp; Hybrid<br>Intelligence Lab</span></span></span>
+      <span class="lab-sep" aria-hidden="true"></span>
+      <span class="lab-group"><img class="lg-ill" src="assets/img/logo-illinois.png" alt="University of Illinois Urbana-Champaign" width="21" height="30"><img class="lg-plan" src="assets/img/logo-planlab.png" alt="PLAN Lab, Perception and LANguage Lab" width="132" height="28"></span>
+    </div>
+    <p>© 2026 The VOLT authors</p>
+  </div>
+</footer>
+
+<!-- architecture lightbox -->
+<dialog class="lightbox" id="arch" aria-labelledby="arch-title">
+  <div class="lb-head"><h3 id="arch-title">VOLT architecture</h3><button class="icon-btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="lb-body">
+    <figure><img src="assets/img/arch-stage1.webp" alt="Stage-1 training diagram: Depth Shuffle, 3D encoder, ABSQ built from residual BSQ blocks, and 3D decoder." loading="lazy"><figcaption><b>Stage 1.</b> The input volume undergoes Depth Shuffle and is encoded; the latent is discretized by ABSQ (residual BSQ blocks) and decoded. Training combines reconstruction, shuffled-depth prediction and quantization losses.</figcaption></figure>
+    <figure><img src="assets/img/arch-stage2.webp" alt="Stage-2 training diagram: anchor, positive and negative patches through the LoRA-adapted encoder and ABSQ, with a frozen M3D-CLIP teacher." loading="lazy" style="max-width:620px"><figcaption><b>Stage 2.</b> Anchor, positive and negative patches are quantized and optimized for reconstruction, patch consistency (PCM) and semantic distillation from a frozen M3D-CLIP teacher.</figcaption></figure>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/wordmark.js" defer></script>
+<script src="assets/js/turntable.js" defer></script>
+<script src="assets/js/demos.js" defer></script>
+<script src="assets/js/recon.js" defer></script>
+</body>
+</html>
