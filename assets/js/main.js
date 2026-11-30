@@ -160,11 +160,6 @@
       n.addEventListener('focus', () => highlight('t', n.dataset.task));
       n.addEventListener('mouseleave', () => highlight(null));
       n.addEventListener('blur', () => highlight(null));
-      n.addEventListener('click', (e) => {
-        const t = n.dataset.task;
-        if (t === 'class') { e.preventDefault(); $('#task-class').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); return; }
-        VOLT.selectTask && VOLT.selectTask(t);
-      });
     });
     draw();
     let raf = 0;

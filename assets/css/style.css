@@ -298,6 +298,7 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-h
   transition: border-color .2s, background .2s, transform .2s var(--ease);
 }
 .node:hover, .node.hot { border-color: var(--volt); background: #17202b; color: var(--text); }
+.hub-col.tasks .node { cursor: default; }
 .node img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex: none; background: #000; }
 .node .ico { width: 42px; height: 42px; border-radius: 10px; flex: none; display: grid; place-items: center; background: #0b1016; border: 1px solid var(--line-2); color: var(--volt); }
 .node .ico svg { width: 22px; height: 22px; }
@@ -421,7 +422,9 @@ details.abstract .abstract-body p { margin: 0; max-width: 92ch; }
 .meter-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--text-2); }
 
 /* stage 2 */
-.s2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.s2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.s2-anim svg { margin: auto 0; }
+.s2 .tsne { flex: 1 1 auto; aspect-ratio: auto; min-height: 260px; }
 .s2-anim svg { width: 100%; height: auto; }
 .s2-anim text { font-family: var(--font-mono); font-size: 11px; fill: var(--text-2); letter-spacing: .04em; }
 .s2-anim .t-strong { fill: var(--text); font-size: 12.5px; font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; }
@@ -431,7 +434,7 @@ details.abstract .abstract-body p { margin: 0; max-width: 92ch; }
 .tsne { position: relative; aspect-ratio: 760 / 620; border-radius: 10px; background: #070a0e; border: 1px solid var(--line); overflow: hidden; }
 .tsne img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .6s var(--ease); }
 .tsne img.on { opacity: 1; }
-@media (max-width: 980px) { .s2 { grid-template-columns: 1fr; } }
+@media (max-width: 980px) { .s2 { grid-template-columns: 1fr; } .s2 .tsne { flex: none; aspect-ratio: 760 / 620; min-height: 0; } }
 .arch-link { margin-top: 18px; }
 
 /* ---------- compare / swipe ---------- */

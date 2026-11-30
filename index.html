@@ -164,12 +164,12 @@
         </div>
 
         <div class="hub-col tasks">
-          <h4>Tasks out</h4>
-          <a class="node" href="#results-tasks" data-task="seg"><span class="ico"><svg aria-hidden="true"><use href="#i-seg"/></svg></span><span><b>Segmentation</b><small>CT &amp; whole-body MRI</small></span></a>
-          <a class="node" href="#results-tasks" data-task="class"><span class="ico"><svg aria-hidden="true"><use href="#i-tag"/></svg></span><span><b>Classification</b><small>liver MRI, linear probe</small></span></a>
-          <a class="node" href="#results-tasks" data-task="vqa"><span class="ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Visual QA</b><small>closed &amp; open-ended</small></span></a>
-          <a class="node" href="#results-tasks" data-task="report"><span class="ico"><svg aria-hidden="true"><use href="#i-report"/></svg></span><span><b>Report generation</b><small>radiology reports</small></span></a>
-          <a class="node" href="#results-tasks" data-task="syn"><span class="ico"><svg aria-hidden="true"><use href="#i-spark"/></svg></span><span><b>3D synthesis</b><small>mask-conditioned CT</small></span></a>
+          <h4>Downstream tasks</h4>
+          <div class="node" data-task="seg"><span class="ico"><svg aria-hidden="true"><use href="#i-seg"/></svg></span><span><b>Segmentation</b><small>CT &amp; whole-body MRI</small></span></div>
+          <div class="node" data-task="class"><span class="ico"><svg aria-hidden="true"><use href="#i-tag"/></svg></span><span><b>Classification</b><small>liver MRI, linear probe</small></span></div>
+          <div class="node" data-task="vqa"><span class="ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Visual QA</b><small>closed &amp; open-ended</small></span></div>
+          <div class="node" data-task="report"><span class="ico"><svg aria-hidden="true"><use href="#i-report"/></svg></span><span><b>Report generation</b><small>radiology reports</small></span></div>
+          <div class="node" data-task="syn"><span class="ico"><svg aria-hidden="true"><use href="#i-spark"/></svg></span><span><b>3D synthesis</b><small>mask-conditioned CT</small></span></div>
         </div>
       </div>
       <p class="hub-readout" id="hub-readout" aria-live="polite">Hover an anatomy or a task to trace it through VOLT.</p>
@@ -338,7 +338,7 @@
         <div>
           <span class="sub-num">4.1</span>
           <h3>Reconstruction</h3>
-          <p>High-fidelity reconstruction across anatomies and modalities. Drag the divider to compare the ground truth with VOLT or with prior tokenizers, and scrub through the slices.</p>
+          <p>High-fidelity reconstruction across anatomies and modalities. Drag the divider to compare the ground truth with VOLT's reconstruction, and scrub through the slices.</p>
         </div>
       </div>
     <div class="recon">
@@ -349,15 +349,10 @@
             <button type="button" role="tab" aria-selected="false" data-scan="brain">Brain MRI</button>
             <button type="button" role="tab" aria-selected="false" data-scan="spine">Spine CT</button>
           </div>
-          <div class="seg seg-volt" role="group" aria-label="Compare ground truth with">
-            <button type="button" aria-pressed="true" data-method="volt">VOLT</button>
-            <button type="button" aria-pressed="false" data-method="medvae">MedVAE</button>
-            <button type="button" aria-pressed="false" data-method="meditok">MedITok</button>
-          </div>
         </div>
         <div class="screen compare-screen" id="slice-screen">
           <video id="slice-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" hidden></video>
-          <canvas id="slice-canvas" width="614" height="570" aria-label="Axial slice: ground truth on the left, selected method on the right" role="img"></canvas>
+          <canvas id="slice-canvas" width="614" height="570" aria-label="Axial slice: ground truth on the left, VOLT reconstruction on the right" role="img"></canvas>
           <span class="tag-l">Ground truth</span><span class="tag-r" id="slice-tag-r">VOLT</span>
           <div class="handle" id="slice-handle" role="slider" tabindex="0" aria-label="Comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="knob"><svg aria-hidden="true"><use href="#i-swap"/></svg></span></div>
           <div class="loading">Loading scan…</div>
